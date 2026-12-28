@@ -1,49 +1,108 @@
 <!DOCTYPE html>
-<html><head><meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
-<title>IBSAM RACING</title>
+<html lang="sw">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>BLADES OF VENGEANCE</title>
 <style>
-body{margin:0;background:#111;color:#fff;text-align:center;font-family:Arial}
-canvas{background:#333;display:block;margin:auto;border:3px solid #ff9800;border-radius:10px}
-button{font-size:32px;padding:8px 32px;margin:6px;border-radius:15px;border:0}
-.ad{display:block;background:#ff9800;color:#fff;padding:14px;margin:10px;border-radius:12px;text-decoration:none;font-weight:bold}
-.share{background:#25D366;color:#fff;font-size:18px;padding:12px 20px}
-</style></head><body>
-<h2>🏎️ IBSAM RACING</h2>
-<p>Score: <b id="s">0</b> | Best: <b id="b">0</b> | 🪙 <b id="coins">0</b></p>
-<canvas id="c" width="320" height="400"></canvas>
-<button ontouchstart="move(-1)" onclick="move(-1)">⬅️</button>
-<button ontouchstart="move(1)" onclick="move(1)">➡️</button><br>
-<button class="share" onclick="share()">📲 Challenge Rafiki WhatsApp</button>
-<a class="ad" href="https://aloneibrah-source.github.io/IBSAM-GOLD-FISH/">🐠 IBSAM GOLD FISH<br>Red Gold jike na dume TSh 4,000. Bonyeza kuagiza</a>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{background:#050505;color:#fff;font-family:Arial,sans-serif;overflow:hidden;text-align:center}
+h1{font-size:20px;letter-spacing:3px;padding:8px;color:#e8dcc0;text-shadow:0 0 12px #900}
+#wrap{position:relative;width:100%;max-width:960px;margin:auto}
+canvas{width:100%;display:block;background:#111;border-top:2px solid #600;border-bottom:2px solid #600}
+#hud{display:flex;justify-content:space-between;padding:6px 10px;font-weight:bold;font-size:14px}
+#hpbar{height:14px;background:#300;border:1px solid #900;margin:0 10px}
+#hp{height:100%;width:100%;background:linear-gradient(90deg,#900,#f00);transition:.2s}
+.btns{display:flex;justify-content:space-between;padding:10px;gap:8px}
+.group{display:flex;gap:8px}
+button{width:62px;height:62px;border-radius:50%;border:2px solid #a33;background:rgba(80,0,0,.75);color:#fff;font-size:22px;font-weight:bold;touch-action:none}
+button:active{background:#c00}
+.small{font-size:11px}
+#msg{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(0,0,0,.65)}
+#msg h2{font-size:34px;letter-spacing:4px;color:#e8dcc0}
+#start{width:auto;height:auto;border-radius:8px;padding:14px 34px;font-size:18px;margin-top:16px}
+p{color:#bbb;font-size:13px;margin-top:8px;padding:0 16px}
+</style>
+</head>
+<body>
+<h1>⚔️ BLADES OF VENGEANCE ⚔️</h1>
+<div id="hud"><span>❤️ <span id="hptxt">100</span></span><span>👻 Souls: <span id="souls">0</span></span><span>🌊 Wave: <span id="wave">1</span></span></div>
+<div id="hpbar"><div id="hp"></div></div>
+<div id="wrap">
+<canvas id="c" width="960" height="500"></canvas>
+<div id="msg"><h2>VENGEANCE</h2><p>Waua maadui, kusanya souls, muue BOSS kila wave ya 3.</p><button id="start">▶ ANZA MAPIGANO</button></div>
+</div>
+<div class="btns">
+<div class="group"><button id="left">◀</button><button id="right">▶</button><button id="jump">⬆</button></div>
+<div class="group"><button id="dodge" class="small">DODGE</button><button id="heavy">🔥</button><button id="atk">⚔️</button></div>
+</div>
+<p>Keyboard: A/D kutembea, Space kuruka, J kushambulia, K heavy, L dodge</p>
 <script>
-let x=140,score=0,coins=0,cars=[],items=[],road=0,over=false,speed=5,started=false;
-let best=localStorage.getItem("best")||0;
-document.getElementById("b").innerText=best;
-const ctx=document.getElementById("c").getContext("2d");
-function move(d){started=true;x=Math.max(20,Math.min(260,x+d*60))}
-function share(){
- let t="🏎️ Nimepata score "+score+" kwenye IBSAM RACING! Unaweza kunizidi? Cheza hapa: https://aloneibrah-source.github.io/IBSAM-RACING/";
- location.href="https://wa.me/?text="+encodeURIComponent(t);
-}
-setInterval(()=>{if(started&&!over)cars.push({x:20+Math.floor(Math.random()*5)*60,y:-60,e:["🚗","🚙","🚕","🛻"][Math.floor(Math.random()*4)]})},850);
-setInterval(()=>{if(started&&!over)items.push({x:20+Math.floor(Math.random()*5)*60,y:-40})},1600);
-function draw(){
- ctx.clearRect(0,0,320,400);ctx.fillStyle="#fff";road=(road+speed)%40;
- for(let y=-40;y<400;y+=40)ctx.fillRect(155,y+road,10,25);
- ctx.font="45px Arial";ctx.fillText("🏎️",x,375);
- if(!started){ctx.font="22px Arial";ctx.fillText("Bonyeza ⬅️ au ➡️ kuanza",35,190)}
- cars.forEach(car=>{car.y+=speed;ctx.font="45px Arial";ctx.fillText(car.e,car.x,car.y);
-  if(car.y>315&&car.y<385&&Math.abs(car.x-x)<45)over=true;
-  if(car.y>420){car.y=-999;score++;speed=5+score/8;document.getElementById("s").innerText=score}});
- items.forEach(it=>{it.y+=speed;ctx.font="30px Arial";ctx.fillText("🪙",it.x+8,it.y);
-  if(it.y>330&&it.y<390&&Math.abs(it.x-x)<45){it.y=-999;coins++;document.getElementById("coins").innerText=coins}});
- cars=cars.filter(c=>c.y>-500);items=items.filter(i=>i.y>-500&&i.y<450);
- if(over){if(score>best)localStorage.setItem("best",score);
-  ctx.fillStyle="red";ctx.font="35px Arial";ctx.fillText("GAME OVER",55,185);
-  ctx.fillStyle="#fff";ctx.font="20px Arial";ctx.fillText("Score: "+score+"  🪙 "+coins,105,220);
-  ctx.fillText("Refresh kucheza tena",75,255);return}
- requestAnimationFrame(draw);
-}
-draw();
-</script></body></html>
+const cv=document.getElementById('c'),x=cv.getContext('2d');
+const G=420;let run=false,frame=0,souls=0,wave=1,kills=0,shake=0;
+let P,enemies=[],parts=[],floats=[],keys={};
+function reset(){P={x:180,y:G,vy:0,hp:100,max:100,face:1,atk:0,heavy:0,cool:0,dodge:0,hurt:0,combo:0};enemies=[];souls=0;wave=1;kills=0;spawnWave()}
+function spawnWave(){let n=2+wave;for(let i=0;i<n;i++)spawn(false);if(wave%3===0)setTimeout(()=>{if(run)spawn(true)},2500)}
+function spawn(boss){enemies.push({x:boss?820:650+Math.random()*260,y:G,hp:boss?450+wave*60:55+wave*12,max:boss?450+wave*60:55+wave*12,sp:boss?.7:1+Math.random()*.7,dmg:boss?22:8+wave,boss:boss,atk:0,hurt:0,face:-1})}
+function particles(px,py,col,n){for(let i=0;i<n;i++)parts.push({x:px,y:py,vx:(Math.random()-.5)*9,vy:-Math.random()*7,l:35,col:col})}
+function attack(heavy){if(!run||P.cool>0)return;P.cool=heavy?34:17;P.atk=heavy?16:11;P.heavy=heavy?1:0;P.combo++;
+ enemies.forEach(e=>{let d=(e.x-P.x)*P.face;if(d>-20&&d<(heavy?175:140)&&Math.abs(e.y-P.y)<110){let dmg=heavy?34:15+Math.min(P.combo,10);e.hp-=dmg;e.hurt=8;e.x+=P.face*(heavy?34:13);particles(e.x,e.y-80,'#c00',heavy?24:12);floats.push({x:e.x,y:e.y-140,t:'-'+dmg,l:40});shake=heavy?9:4;
+ if(e.hp<=0&&!e.dead){e.dead=true;kills++;let s=e.boss?150:20;souls+=s;floats.push({x:e.x,y:e.y-170,t:'+'+s+' SOULS',l:70});particles(e.x,e.y-70,'#9df',30);if(e.boss)P.hp=Math.min(P.max,P.hp+35)}}})}
+function dodge(){if(run&&P.dodge<=0){P.dodge=18;P.x+=P.face*95;particles(P.x,P.y-50,'#888',12)}}
+function jump(){if(run&&P.y>=G)P.vy=-15}
+function update(){if(!run)return;frame++;if(P.cool>0)P.cool--;if(P.atk>0)P.atk--;if(P.dodge>0)P.dodge--;if(P.hurt>0)P.hurt--;
+ let sp=P.dodge>0?0:4.6;if(keys.left){P.x-=sp;P.face=-1}if(keys.right){P.x+=sp;P.face=1}
+ P.x=Math.max(35,Math.min(925,P.x));P.vy+=.8;P.y+=P.vy;if(P.y>G){P.y=G;P.vy=0}
+ enemies=enemies.filter(e=>!e.dead);
+ enemies.forEach(e=>{if(e.hurt>0)e.hurt--;if(e.atk>0)e.atk--;let d=P.x-e.x;e.face=d>0?1:-1;let range=e.boss?105:72;
+  if(Math.abs(d)>range)e.x+=e.face*e.sp;else if(e.atk<=0){e.atk=e.boss?75:65;if(P.dodge<=0&&Math.abs(P.y-e.y)<90){P.hp-=e.dmg;P.hurt=10;P.combo=0;shake=8;particles(P.x,P.y-80,'#f00',14)}}});
+ if(enemies.length===0){wave++;P.hp=Math.min(P.max,P.hp+18);spawnWave()}
+ parts.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.35;p.l--});parts=parts.filter(p=>p.l>0);
+ floats.forEach(f=>{f.y-=.8;f.l--});floats=floats.filter(f=>f.l>0);
+ document.getElementById('hp').style.width=Math.max(0,P.hp/P.max*100)+'%';
+ document.getElementById('hptxt').textContent=Math.max(0,Math.ceil(P.hp));
+ document.getElementById('souls').textContent=souls;document.getElementById('wave').textContent=wave;
+ if(P.hp<=0){run=false;document.querySelector('#msg h2').textContent='UMEKUFA';document.querySelector('#msg p').textContent='Souls: '+souls+' | Wave: '+wave+' | Maadui: '+kills;document.getElementById('start').textContent='↻ JARIBU TENA';document.getElementById('msg').style.display='flex'}}
+function bg(){let g=x.createLinearGradient(0,0,0,500);g.addColorStop(0,'#0a0a18');g.addColorStop(.6,'#2a0d0d');g.addColorStop(1,'#000');x.fillStyle=g;x.fillRect(0,0,960,500);
+ x.fillStyle='#e8e0c8';x.beginPath();x.arc(800,85,46,0,7);x.fill();x.fillStyle='rgba(160,0,0,.25)';x.beginPath();x.arc(800,85,70,0,7);x.fill();
+ x.fillStyle='#15151f';x.beginPath();x.moveTo(0,420);x.lineTo(180,190);x.lineTo(360,420);x.lineTo(560,230);x.lineTo(760,420);x.lineTo(960,260);x.lineTo(960,500);x.lineTo(0,500);x.fill();
+ x.fillStyle='#3a3428';[60,300,610,880].forEach(px=>{x.fillRect(px,180,34,245);x.fillRect(px-10,165,54,20);x.fillRect(px-10,415,54,16)});
+ x.fillStyle='#1c1c1c';x.fillRect(0,G,960,80);x.fillStyle='#500';x.fillRect(0,G,960,4);
+ for(let i=0;i<24;i++){x.fillStyle='rgba(255,90,0,.7)';let fx=(i*97+frame*2)%960;x.fillRect(fx,470-((i*53+frame)%55),3,3)}}
+function drawPlayer(){let p=P;x.save();x.translate(p.x,p.y);x.scale(p.face,1);let runA=(keys.left||keys.right)&&p.y>=G?Math.sin(frame*.35)*16:0;
+ x.strokeStyle=p.hurt>0?'#f66':'#d8cfc0';x.lineWidth=13;x.lineCap='round';
+ x.beginPath();x.moveTo(0,-62);x.lineTo(-14+runA,0);x.moveTo(0,-62);x.lineTo(16-runA,0);x.stroke();
+ x.fillStyle=p.hurt>0?'#f99':'#e6ded0';x.beginPath();x.ellipse(0,-92,21,34,0,0,7);x.fill();
+ x.fillStyle='#900';x.fillRect(-19,-112,38,12);x.fillRect(4,-126,9,48);
+ x.fillStyle='#e6ded0';x.beginPath();x.arc(3,-137,15,0,7);x.fill();x.fillStyle='#900';x.fillRect(-3,-151,8,22);
+ x.fillStyle='#222';x.fillRect(8,-140,4,4);x.fillRect(-14,-68,30,16);
+ x.strokeStyle='#e6ded0';x.lineWidth=11;x.beginPath();x.moveTo(8,-108);x.lineTo(p.atk>0?52:28,p.atk>0?-92:-66);x.stroke();
+ x.beginPath();x.moveTo(-8,-108);x.lineTo(p.atk>0?38:-28,p.atk>0?-128:-70);x.stroke();
+ if(p.atk>0){let r=p.heavy?150:112;x.strokeStyle=p.heavy?'rgba(255,110,0,.95)':'rgba(255,230,180,.95)';x.lineWidth=p.heavy?7:5;
+  x.beginPath();x.arc(25,-95,r,-1.2,.9);x.stroke();x.beginPath();x.arc(15,-105,r*.78,-1.7,.4);x.stroke();
+  x.strokeStyle='#999';x.lineWidth=2;x.beginPath();x.moveTo(52,-92);x.lineTo(25+Math.cos(.7)*r,-95+Math.sin(.7)*r);x.stroke()}
+ x.restore();if(p.combo>2){x.fillStyle='#fc3';x.font='bold 24px Arial';x.fillText(p.combo+' HITS!',p.x-42,p.y-180)}}
+function drawEnemy(e){x.save();x.translate(e.x,e.y);x.scale(e.face,1);let s=e.boss?1.75:1;x.scale(s,s);let w=Math.sin(frame*.18+e.x)*8;
+ x.strokeStyle=e.hurt>0?'#f66':(e.boss?'#5a3a22':'#cfc8b8');x.lineWidth=10;x.lineCap='round';
+ x.beginPath();x.moveTo(0,-55);x.lineTo(-13+w,0);x.moveTo(0,-55);x.lineTo(14-w,0);x.stroke();
+ x.fillStyle=e.hurt>0?'#f99':(e.boss?'#6b4426':'#d8d0bc');x.beginPath();x.ellipse(0,-82,19,29,0,0,7);x.fill();
+ x.beginPath();x.arc(2,-122,14,0,7);x.fill();
+ if(e.boss){x.strokeStyle='#e8dcc0';x.lineWidth=6;x.beginPath();x.arc(-12,-128,17,3,5.6);x.stroke();x.beginPath();x.arc(16,-128,17,3.8,6.2);x.stroke()}
+ x.fillStyle='#f00';x.fillRect(6,-126,5,5);
+ x.strokeStyle=e.boss?'#6b4426':'#d8d0bc';x.lineWidth=10;x.beginPath();x.moveTo(8,-96);x.lineTo(e.atk>45?48:30,e.atk>45?-125:-62);x.stroke();
+ x.strokeStyle='#aaa';x.lineWidth=5;x.beginPath();x.moveTo(e.atk>45?48:30,e.atk>45?-125:-62);x.lineTo(e.atk>45?72:52,e.atk>45?-82:-28);x.stroke();
+ x.restore();let w2=e.boss?150:62;x.fillStyle='#300';x.fillRect(e.x-w2/2,e.y-(e.boss?245:160),w2,8);x.fillStyle='#c00';x.fillRect(e.x-w2/2,e.y-(e.boss?245:160),w2*Math.max(0,e.hp/e.max),8);
+ if(e.boss){x.fillStyle='#fc3';x.font='bold 17px Arial';x.textAlign='center';x.fillText('☠️ MINOTAUR BOSS',e.x,e.y-255);x.textAlign='left'}}
+function draw(){x.save();if(shake>0){x.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);shake--}bg();if(P){enemies.forEach(drawEnemy);drawPlayer()}
+ parts.forEach(p=>{x.fillStyle=p.col;x.fillRect(p.x,p.y,5,5)});floats.forEach(f=>{x.fillStyle='#fff';x.font='bold 18px Arial';x.fillText(f.t,f.x-20,f.y)});x.restore()}
+function loop(){update();draw();requestAnimationFrame(loop)}reset();run=false;loop();
+document.getElementById('start').onclick=()=>{reset();run=true;document.getElementById('msg').style.display='none'};
+function hold(id,k){let e=document.getElementById(id);e.addEventListener('pointerdown',ev=>{ev.preventDefault();keys[k]=true});['pointerup','pointerleave','pointercancel'].forEach(t=>e.addEventListener(t,()=>keys[k]=false))}
+hold('left','left');hold('right','right');
+document.getElementById('jump').onclick=jump;document.getElementById('atk').onclick=()=>attack(false);
+document.getElementById('heavy').onclick=()=>attack(true);document.getElementById('dodge').onclick=dodge;
+addEventListener('keydown',e=>{let k=e.key.toLowerCase();if(k=='a'||k=='arrowleft')keys.left=true;if(k=='d'||k=='arrowright')keys.right=true;if(k==' ')jump();if(k=='j')attack(false);if(k=='k')attack(true);if(k=='l')dodge()});
+addEventListener('keyup',e=>{let k=e.key.toLowerCase();if(k=='a'||k=='arrowleft')keys.left=false;if(k=='d'||k=='arrowright')keys.right=false});
+</script>
+</body>
+</html>
