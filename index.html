@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>IBSAM RACING</title>
+<style>
+body{margin:0;background:#111;color:#fff;text-align:center;font-family:Arial}
+canvas{background:#333;display:block;margin:auto;border:3px solid #ff9800;border-radius:10px}
+button{font-size:32px;padding:8px 32px;margin:6px;border-radius:15px;border:0}
+.ad{display:block;background:#ff9800;color:#fff;padding:14px;margin:10px;border-radius:12px;text-decoration:none;font-weight:bold}
+.share{background:#25D366;color:#fff;font-size:18px;padding:12px 20px}
+</style></head><body>
+<h2>🏎️ IBSAM RACING</h2>
+<p>Score: <b id="s">0</b> | Best: <b id="b">0</b> | 🪙 <b id="coins">0</b></p>
+<canvas id="c" width="320" height="400"></canvas>
+<button ontouchstart="move(-1)" onclick="move(-1)">⬅️</button>
+<button ontouchstart="move(1)" onclick="move(1)">➡️</button><br>
+<button class="share" onclick="share()">📲 Challenge Rafiki WhatsApp</button>
+<a class="ad" href="https://aloneibrah-source.github.io/IBSAM-GOLD-FISH/">🐠 IBSAM GOLD FISH<br>Red Gold jike na dume TSh 4,000. Bonyeza kuagiza</a>
+<script>
+let x=140,score=0,coins=0,cars=[],items=[],road=0,over=false,speed=5,started=false;
+let best=localStorage.getItem("best")||0;
+document.getElementById("b").innerText=best;
+const ctx=document.getElementById("c").getContext("2d");
+function move(d){started=true;x=Math.max(20,Math.min(260,x+d*60))}
+function share(){
+ let t="🏎️ Nimepata score "+score+" kwenye IBSAM RACING! Unaweza kunizidi? Cheza hapa: https://aloneibrah-source.github.io/IBSAM-RACING/";
+ location.href="https://wa.me/?text="+encodeURIComponent(t);
+}
+setInterval(()=>{if(started&&!over)cars.push({x:20+Math.floor(Math.random()*5)*60,y:-60,e:["🚗","🚙","🚕","🛻"][Math.floor(Math.random()*4)]})},850);
+setInterval(()=>{if(started&&!over)items.push({x:20+Math.floor(Math.random()*5)*60,y:-40})},1600);
+function draw(){
+ ctx.clearRect(0,0,320,400);ctx.fillStyle="#fff";road=(road+speed)%40;
+ for(let y=-40;y<400;y+=40)ctx.fillRect(155,y+road,10,25);
+ ctx.font="45px Arial";ctx.fillText("🏎️",x,375);
+ if(!started){ctx.font="22px Arial";ctx.fillText("Bonyeza ⬅️ au ➡️ kuanza",35,190)}
+ cars.forEach(car=>{car.y+=speed;ctx.font="45px Arial";ctx.fillText(car.e,car.x,car.y);
+  if(car.y>315&&car.y<385&&Math.abs(car.x-x)<45)over=true;
+  if(car.y>420){car.y=-999;score++;speed=5+score/8;document.getElementById("s").innerText=score}});
+ items.forEach(it=>{it.y+=speed;ctx.font="30px Arial";ctx.fillText("🪙",it.x+8,it.y);
+  if(it.y>330&&it.y<390&&Math.abs(it.x-x)<45){it.y=-999;coins++;document.getElementById("coins").innerText=coins}});
+ cars=cars.filter(c=>c.y>-500);items=items.filter(i=>i.y>-500&&i.y<450);
+ if(over){if(score>best)localStorage.setItem("best",score);
+  ctx.fillStyle="red";ctx.font="35px Arial";ctx.fillText("GAME OVER",55,185);
+  ctx.fillStyle="#fff";ctx.font="20px Arial";ctx.fillText("Score: "+score+"  🪙 "+coins,105,220);
+  ctx.fillText("Refresh kucheza tena",75,255);return}
+ requestAnimationFrame(draw);
+}
+draw();
+</script></body></html>
